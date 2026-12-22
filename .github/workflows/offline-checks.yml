@@ -1,8 +1,10 @@
-name: Manual offline checks
+name: Offline checks
 
-# Run only when a maintainer explicitly requests it in GitHub Actions.
-# No automatic trigger; adding this file does not start a run.
+# Runs on pull requests and pushes to main, and can be started by hand.
 on:
+  pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -27,3 +29,11 @@ jobs:
         run: node --test test/*.test.js
       - name: Run offline mock demo
         run: node scripts/mock-demo.js
+
+  # main の必須チェック名。このワークフローのジョブが全部成功した時だけ成功にする。
+  all-green:
+    if: always()
+    needs: [offline-checks]
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.offline-checks.result }}" = success
